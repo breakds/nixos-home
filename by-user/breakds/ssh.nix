@@ -65,7 +65,7 @@ let cfg = config.home.bds;
       };
 
       "cradle" = {
-        HostName = "10.77.1.56";
+        HostName = "10.77.1.136";
         User = "root";
       };
 
