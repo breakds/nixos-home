@@ -51,7 +51,7 @@ let cfg = config.home.bds;
       };
 
       "octavian" = {
-        HostName = "10.77.1.130";
+        HostName = "10.77.1.131";
       };
 
       "xx-gateway" = {
