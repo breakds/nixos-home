@@ -18,6 +18,7 @@
   ];
 
   home.packages = with pkgs; [
+    (pkgs.callPackage ../../pkgs/broker-pass { })
     (pkgs.callPackage ../../pkgs/resurrect { })
     mcomix
   ];
