@@ -81,6 +81,17 @@ let cfg = config.home.bds;
         ProxyJump = "cradle";
       };
 
+      "bassinet" = {
+        HostName = "10.77.1.89";
+        User = "root";
+      };
+
+      "bassinet-coda1" = {
+        HostName = "10.231.1.3";
+        User = "root";
+        ProxyJump = "bassinet";
+      };
+
       "into-malenia" = {
         HostName = "10.77.1.185";
         ProxyJump = "www.breakds.org";
