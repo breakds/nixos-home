@@ -147,10 +147,10 @@ in {
     programs.rofi = {
       enable = true;
       package = pkgs.rofi;
-      font = "JetBrainsMonoNL NFP Light 10";
       theme = "sidebar";
 
-      extraConfig = {
+      settings = {
+        font = "JetBrainsMonoNL NFP Light 10";
         case-sensitive = false;
         display-drun = "Apps:";
         modi = [ "drun" "run" ];
