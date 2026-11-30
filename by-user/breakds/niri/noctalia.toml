@@ -1,0 +1,96 @@
+[shell]
+setup_wizard_enabled = false
+telemetry_enabled = false
+polkit_agent = false
+clipboard_enabled = false
+clipboard_auto_paste = "off"
+avatar_path = "~/.face"
+
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "Break"
+
+[bar.default]
+position = "top"
+background_opacity = 0.93
+capsule = true
+start = ["launcher", "clock", "cpu", "temp", "ram", "active_window", "media"]
+center = ["workspaces"]
+end = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
+
+[widget.clock]
+format = "{:%H:%M %a, %b %d}"
+tooltip_format = "{:%H:%M %a, %b %d}"
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+
+[widget.active_window]
+max_length = 145
+show_empty_label = false
+
+[widget.media]
+hide_when_idle = false
+
+[widget.workspaces]
+max_label_chars = 2
+hide_when_empty = false
+labels_only_when_occupied = true
+
+[dock]
+enabled = true
+position = "bottom"
+active_monitor_only = true
+auto_hide = true
+reserve_space = false
+
+[lockscreen]
+enabled = true
+lock_before_suspend = true
+fingerprint = false
+
+[hooks]
+# Reconnect fcitx5 to Niri's input-method protocol after unlocking.
+session_unlocked = "systemctl --user restart app-org.fcitx.Fcitx5@autostart.service"
+
+[location]
+auto_locate = false
+latitude = 37.34
+longitude = -121.89
+
+[weather]
+enabled = true
+unit = "metric"
+
+[wallpaper]
+enabled = true
+directory = "~/Pictures/Wallpapers"
+
+[notification]
+position = "top_right"
+layer = "overlay"
+background_opacity = 1.0
+
+[audio]
+enable_volume_sounds = false
+enable_notification_sounds = false
+
+[osd]
+position = "top_right"
+hide_delay_ms = 2000
+
+[osd.kinds]
+media = false
+
+[battery]
+warning_threshold = 30

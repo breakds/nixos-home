@@ -4,7 +4,7 @@ let
   niri-session-menu = pkgs.writeShellScriptBin "niri-session-menu" ''
     choice=$(printf "lock\nexit\nreboot\npoweroff" | ${pkgs.fuzzel}/bin/fuzzel --dmenu -p "Session: ")
     case "$choice" in
-      lock) noctalia-shell ipc call lockScreen lock ;;
+      lock) ${lib.getExe pkgs.noctalia} msg session lock ;;
       exit) niri msg action quit ;;
       reboot) systemctl reboot ;;
       poweroff) systemctl poweroff ;;
@@ -29,17 +29,19 @@ let
     '';
   };
 in {
-  imports = [ ./noctalia.nix ];
+  config = lib.mkIf osConfig.programs.niri.enable {
+    xdg.configFile."niri/config.kdl".source = pkgs.substitute {
+      src = ./config.kdl;
+      substitutions = [ "--replace-fail" "@hostname@" osConfig.networking.hostName ];
+    };
+    xdg.configFile."noctalia/config.toml".source = ./noctalia.toml;
+    xdg.configFile."noctalia/palettes/Break.json".source = ./palette.json;
 
-  xdg.configFile."niri/config.kdl".source = pkgs.substitute {
-    src = ./config.kdl;
-    substitutions = [ "--replace-fail" "@hostname@" osConfig.networking.hostName ];
+    home.packages = with pkgs; [
+      fuzzel
+      noctalia
+      niri-session-menu
+      niri-screen-record
+    ];
   };
-
-  home.packages = with pkgs; [
-    fuzzel
-    noctalia-shell
-    niri-session-menu
-    niri-screen-record
-  ];
 }
