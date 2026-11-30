@@ -78,7 +78,6 @@ in {
           "${modifier}+Return" = "exec ${terminal}";
           "${modifier}+Shift+q" = "kill";
           "${modifier}+d" = "exec ${menu}";
-          "${modifier}+Shift+p" = "exec ${config.programs.rofi.pass.package}/bin/rofi-pass";
           "${modifier}+Shift+b" = "exec ${pkgs.rofi-bluetooth}/bin/rofi-bluetooth";
           "${modifier}+Shift+h" = "exec ${config.programs.rofi.finalPackage}/bin/rofi -modi remote-emacs:${rofi-remote-emacs}/bin/rofi-remote-emacs -show remote-emacs";
 
@@ -226,12 +225,6 @@ in {
         display-drun = "Apps:";
         modi = [ "drun" "run" ];
         show-icons = true;
-      };
-
-      pass = {
-        enable = true;
-        package = pkgs.rofi-pass-wayland;
-        stores = [ "~/.password-store" ];
       };
 
       plugins = with pkgs; [
