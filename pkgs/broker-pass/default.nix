@@ -6,7 +6,14 @@ let
     lets-psynk = "psynk-pass";
     personal-box = "personal-pass";
   };
-  commands = [ "ls" "show" "insert" "edit" "sync" ];
+  commands = [ "ls" "show" "insert" "edit" "otp" "sync" ];
+  pass = pkgs.pass.withExtensions (exts: [
+    (exts.pass-otp.overrideAttrs (old: {
+      patchPhase = old.patchPhase + ''
+        patch -p1 < ${./pass-otp.patch}
+      '';
+    }))
+  ]);
   # Both bash and zsh accept these associative array entries.
   storeMap = lib.concatStringsSep " " (lib.mapAttrsToList (name: repo: "[${name}]=${repo}") stores);
   completion = pkgs.replaceVars ./_broker-pass {
@@ -15,7 +22,7 @@ let
   };
   cli = writeShellApplication {
     name = "broker-pass";
-    runtimeInputs = with pkgs; [ coreutils git openssh util-linux ];
+    runtimeInputs = [ pass ] ++ (with pkgs; [ coreutils git openssh util-linux ]);
     text = ''
       declare -A stores=(${storeMap})
       commands='${lib.concatStringsSep " " commands}'

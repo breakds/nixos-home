@@ -1,5 +1,6 @@
 usage() {
   printf 'Usage: broker-pass <%s> <%s> [pass arguments]\n' "${!stores[*]}" "$commands" >&2
+  printf '       broker-pass <store> otp [code] <entry>\n       broker-pass <store> otp <insert|append|uri|validate> [arguments]\n' >&2
   exit "${1:-2}"
 }
 
@@ -13,6 +14,14 @@ repo=${stores[$broker]:-}
 [[ -n $repo ]] || usage
 case $action in
   ls|show|edit|insert) ;;
+  otp)
+    (( $# )) || usage
+    case $1 in
+      code|insert|append|uri|validate) ;;
+      *) set -- code "$@" ;;
+    esac
+    export PASSWORD_STORE_ENABLE_EXTENSIONS=false
+    ;;
   sync) (( $# == 0 )) || usage ;;
   *) usage ;;
 esac
@@ -35,8 +44,14 @@ if [[ $(git rev-parse --show-toplevel) != "$(pwd -P)" ||
   exit 1
 fi
 
-case $action in
-  ls|show) pass "$action" "$@" 9>&-; exit ;;
+case "$action:${1:-}" in
+  ls:*|show:*|otp:uri|otp:validate) pass "$action" "$@" 9>&-; exit ;;
+  otp:code)
+    # HOTP advances a stored counter. Retry on the publish path before changing it.
+    result=0
+    BROKER_PASS_READ_ONLY=1 pass otp "$@" 9>&- || result=$?
+    (( result == 75 )) || exit "$result"
+    ;;
 esac
 
 branch=$(git symbolic-ref --short HEAD)
@@ -47,25 +62,36 @@ if [[ $(git rev-parse --symbolic-full-name '@{u}') != "refs/remotes/origin/$bran
   echo 'Use a clean checkout on the tracked default branch before publishing.' >&2
   exit 1
 fi
-git pull --ff-only origin "$branch"
+broker_pass_publish() {
+  local -a sync_command
+  if ! git push origin "HEAD:refs/heads/$branch"; then
+    echo "Push failed. Your commit is local. Retry with broker-pass $broker sync." >&2
+    exit 1
+  fi
+
+  # Only malenia has the SSH identities and host aliases for the boxes.
+  case $broker in
+    host) sync_command=(dccc secret sync) ;;
+    personal-box) sync_command=(ssh -F /etc/ssh/ssh_config dccc-box-personal dccc secret sync) ;;
+    lets-psynk) sync_command=(ssh -F /etc/ssh/ssh_config dccc-box-lets-psynk dccc secret sync) ;;
+  esac
+  if [[ $(uname -n) != malenia ]]; then
+    sync_command=(ssh malenia-home "${sync_command[@]}")
+  fi
+  if ! "${sync_command[@]}"; then
+    echo "Pushed. Broker sync failed. Retry with broker-pass $broker sync." >&2
+    exit 1
+  fi
+}
+
+git pull --ff-only origin "$branch" >&2
+if [[ $action == otp && $1 == code ]]; then
+  export broker branch
+  export -f broker_pass_publish
+  BROKER_PASS_READ_ONLY=0 pass otp "$@" 9>&-
+  exit
+fi
 if [[ $action != sync ]]; then
   pass "$action" "$@" 9>&-
 fi
-if ! git push origin "HEAD:refs/heads/$branch"; then
-  echo "Push failed. Your commit is local. Retry with broker-pass $broker sync." >&2
-  exit 1
-fi
-
-# Only malenia has the SSH identities and host aliases for the boxes.
-case $broker in
-  host) sync_command=(dccc secret sync) ;;
-  personal-box) sync_command=(ssh -F /etc/ssh/ssh_config dccc-box-personal dccc secret sync) ;;
-  lets-psynk) sync_command=(ssh -F /etc/ssh/ssh_config dccc-box-lets-psynk dccc secret sync) ;;
-esac
-if [[ $(uname -n) != malenia ]]; then
-  sync_command=(ssh malenia-home "${sync_command[@]}")
-fi
-if ! "${sync_command[@]}"; then
-  echo "Pushed. Broker sync failed. Retry with broker-pass $broker sync." >&2
-  exit 1
-fi
+broker_pass_publish
