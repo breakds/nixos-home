@@ -6,7 +6,7 @@ let
     lets-psynk = "psynk-pass";
     personal-box = "personal-pass";
   };
-  commands = [ "ls" "show" "insert" "edit" "otp" "sync" ];
+  commands = [ "ls" "show" "insert" "edit" "mv" "rm" "otp" "sync" ];
   pass = pkgs.pass.withExtensions (exts: [
     (exts.pass-otp.overrideAttrs (old: {
       patchPhase = old.patchPhase + ''

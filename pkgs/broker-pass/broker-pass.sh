@@ -13,7 +13,7 @@ shift 2
 repo=${stores[$broker]:-}
 [[ -n $repo ]] || usage
 case $action in
-  ls|show|edit|insert) ;;
+  ls|show|edit|insert|mv|rm) ;;
   otp)
     (( $# )) || usage
     case $1 in
