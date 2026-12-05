@@ -3,7 +3,7 @@
 let cfg = config.home.bds;
     homelabClient = osConfig.networking.hostName == "malenia";
 
-    # Match the destination after HostName and ProxyJump aliases have been resolved.
+    # Match the resolved HostName so aliases and direct connections use the same key.
     adminHosts = "10.77.1.185,malenia.local,10.77.1.131,octavian.local,www.breakds.org";
     radahnHosts = "10.77.1.35,radahn.local";
     userHosts = "claw.local,10.77.1.47,10.77.1.187,lorian.local,10.77.1.128,pyrechomper.local,10.77.1.1,100.118.233.13";
@@ -239,6 +239,11 @@ in {
           radahn.HostName = "10.77.1.35";
           malenia.HostName = "10.77.1.185";
           pyrechomper.HostName = "10.77.1.1";
+
+          # The public and tailnet jump addresses reach the same sshd as on the LAN.
+          "www.breakds.org".HostKeyAlias = "10.77.1.131";
+          "100.118.233.13".HostKeyAlias = "10.77.1.1";
+          "into-lorian 10.77.1.128".HostKeyAlias = "lorian.local";
         })
         ({
           "github.com" = {
