@@ -1,6 +1,23 @@
-{ config, pkgs, lib, ... }:
+{ config, lib, osConfig, ... }:
 
 let cfg = config.home.bds;
+    homelabClient = osConfig.networking.hostName == "malenia";
+
+    # Match the destination after HostName and ProxyJump aliases have been resolved.
+    adminHosts = "10.77.1.185,malenia.local,10.77.1.131,octavian.local,www.breakds.org";
+    radahnHosts = "10.77.1.35,radahn.local";
+    userHosts = "claw.local,10.77.1.47,10.77.1.187,lorian.local,10.77.1.128,pyrechomper.local,10.77.1.1,100.118.233.13";
+
+    # Preserve the pre-migration key on existing routes while each fleet migrates.
+    legacyHosts = lib.unique (
+      lib.mapAttrsToList (name: block: block.HostName or name) (removeAttrs baseBlocks [ "*" ])
+      ++ [
+        "*.psynk.ai" "50.18.110.49" "10.232.1.4"
+        "github.com" "ssh.github.com" "git.breakds.org" "share.breakds.org"
+        "grapple.local" "brock.local" "10.77.1.45" "bolter.local" "10.77.1.157"
+        "honeycrisp.local" "sweetango.local" "amber.local" "armlet.local" "ghostberry.local"
+      ]
+    );
 
     mkOffice = ip: {
       HostName = ip;
@@ -25,7 +42,7 @@ let cfg = config.home.bds;
     # Universally useful ssh match blocks
     baseBlocks = {
       "*" = {
-        IdentityFile = "~/.ssh/breakds_malenia";
+        IdentityFile = lib.mkIf (!homelabClient) "~/.ssh/breakds_malenia";
         HashKnownHosts = true;
         UserKnownHostsFile = "~/.ssh/known_hosts";
         ForwardAgent = false;  # explicitly set what default used to be
@@ -216,12 +233,40 @@ in {
       settings = lib.mkMerge [
         baseBlocks
         chengduBlocks
+        (lib.mkIf homelabClient {
+          claw.HostName = "claw.local";
+          lorian.HostName = "lorian.local";
+          radahn.HostName = "10.77.1.35";
+          malenia.HostName = "10.77.1.185";
+          pyrechomper.HostName = "10.77.1.1";
+        })
         ({
           "github.com" = {
             ControlPersist = "30s";
           };
         })
       ];
+
+      # These Match blocks run after the host aliases above, including for jump hosts.
+      extraConfig = lib.mkIf homelabClient ''
+        Match host ${adminHosts} user breakds,root,nixbuilder
+          Tag homelab
+        Match host ${radahnHosts} user breakds,nixbuilder
+          Tag homelab
+        Match host ${userHosts} user breakds
+          Tag homelab
+        Match tagged homelab
+          IdentityFile ~/.k/homelab_malenia_pq
+          IdentitiesOnly yes
+          IdentityAgent none
+        Match !tagged homelab host ${lib.concatStringsSep "," legacyHosts}
+          Tag legacy
+          IdentityFile ~/.ssh/breakds_malenia
+        Match !tagged homelab !tagged legacy
+          IdentityFile none
+          IdentitiesOnly yes
+          IdentityAgent none
+      '';
     };
   };
 }
