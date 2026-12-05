@@ -183,7 +183,6 @@ let cfg = config.home.bds;
       };
 
       "into-bishop" = mkIntoOffice "192.168.110.124";
-      "into-kami" = mkIntoOffice "192.168.110.134";
       "into-ares" = mkIntoOffice "192.168.110.105";
       "into-hades" = mkIntoOffice "192.168.110.104";
       "into-lothric" = mkIntoOffice "192.168.110.30";
@@ -205,7 +204,6 @@ let cfg = config.home.bds;
 
       "lothric" = mkOffice "192.168.110.30";
       "bishop" = mkOffice "192.168.110.124";
-      "kami" = mkOffice "192.168.110.134";
       "ares" = mkOffice "192.168.110.105";
       "hades" = mkOffice "192.168.110.104";
       "datahub" = mkOffice "192.168.110.223";
