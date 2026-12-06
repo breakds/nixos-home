@@ -12,6 +12,7 @@
     ./sync.nix
     ./syncthing.nix
     ./ssh.nix
+    ./forges.nix
     ./unison-remote-dev.nix
     ./vscode.nix
     ./starship.nix

@@ -13,7 +13,7 @@ let cfg = config.home.bds;
       lib.mapAttrsToList (name: block: block.HostName or name) (removeAttrs baseBlocks [ "*" ])
       ++ [
         "*.psynk.ai" "50.18.110.49" "10.232.1.4"
-        "github.com" "ssh.github.com" "git.breakds.org" "share.breakds.org"
+        "share.breakds.org"
         "grapple.local" "brock.local" "10.77.1.45" "bolter.local" "10.77.1.157"
         "honeycrisp.local" "sweetango.local" "amber.local" "armlet.local" "ghostberry.local"
       ]
@@ -42,7 +42,6 @@ let cfg = config.home.bds;
     # Universally useful ssh match blocks
     baseBlocks = {
       "*" = {
-        IdentityFile = lib.mkIf (!homelabClient) "~/.ssh/breakds_malenia";
         HashKnownHosts = true;
         UserKnownHostsFile = "~/.ssh/known_hosts";
         ForwardAgent = false;  # explicitly set what default used to be
@@ -201,6 +200,10 @@ let cfg = config.home.bds;
         HostName = "ssh.github.com";
         Port = 443;
       };
+      "github-psynk" = {
+        HostName = lib.mkForce "ssh.github.com";
+        Port = 443;
+      };
 
       "lothric" = mkOffice "192.168.110.30";
       "bishop" = mkOffice "192.168.110.124";
@@ -251,7 +254,10 @@ in {
       ];
 
       # These Match blocks run after the host aliases above, including for jump hosts.
-      extraConfig = lib.mkIf homelabClient ''
+      extraConfig = if !homelabClient then ''
+        Match !host github.com,ssh.github.com,git.breakds.org
+          IdentityFile ~/.ssh/breakds_malenia
+      '' else ''
         Match host ${adminHosts} user breakds,root,nixbuilder
           Tag homelab
         Match host ${radahnHosts} user breakds,nixbuilder

@@ -3,17 +3,18 @@
 # 1. Placed after `writeBoundary` because the block may have side
 #    effect of creating new files.
 #
-# 2. Need to specify a ssh binary to use
+# 2. Need to specify a ssh binary to use. It takes its key from the ssh
+#    config (forges.nix), so a device without a GitHub key skips the clone.
 let cloneRepo = { source, path } : lib.hm.dag.entryAfter ["writeBoundary"] ''
-      if [[ ! -d "$HOME/${path}" ]]; then
-        GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -i /home/breakds/.ssh/breakds_malenia -o IdentitiesOnly=yes" ${pkgs.git}/bin/git clone ${source} $HOME/${path}
+      if [[ ! -d "$HOME/${path}" && -e "$HOME/.k/github_breakds" ]]; then
+        GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh" ${pkgs.git}/bin/git clone ${source} $HOME/${path}
       fi
     '';
 
     clonePythonTypeStubs = { source, path } : lib.hm.dag.entryAfter ["writeBoundary"] ''
       if [[ ! -d "$HOME/.local/share/pytypestubs/${path}" ]]; then
         mkdir -p $HOME/.local/share/pytypestubs
-        GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -i /home/breakds/.ssh/breakds_malenia -o IdentitiesOnly=yes" ${pkgs.git}/bin/git clone ${source} \
+        ${pkgs.git}/bin/git clone ${source} \
           $HOME/.local/share/pytypestubs/${path}
       fi
     '';
