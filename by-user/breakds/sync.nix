@@ -16,9 +16,7 @@ let cloneRepo = { source, path } : lib.hm.dag.entryAfter ["writeBoundary"] ''
         GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -i /home/breakds/.ssh/breakds_malenia -o IdentitiesOnly=yes" ${pkgs.git}/bin/git clone ${source} \
           $HOME/.local/share/pytypestubs/${path}
       fi
-    '';    
-
-    sync-org = pkgs.callPackage ../../pkgs/sync-org {};
+    '';
 
 in {
   home.activation.initSharedInbox = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -40,11 +38,6 @@ in {
     path = ".emacs.d";
   };
 
-  home.activation.initOrg = cloneRepo {
-    source = "git@github.com:breakds/org.git";
-    path = "org";
-  };
-
   home.activation.cloneTypeshed = clonePythonTypeStubs {
     source = "https://github.com/python/typeshed";
     path = "typeshed";
@@ -53,30 +46,5 @@ in {
   home.activation.cloneMSPythonTypeStubs = clonePythonTypeStubs {
     source = "https://github.com/microsoft/python-type-stubs";
     path = "python-type-stubs";
-  };
-
-  systemd.user = {
-    # Install the timer
-    timers.sync-org-repo = {
-      Unit.Description = "Sync my org to git server every now and then";
-      Timer = {
-        Unit = "sync-org-repo.service";
-        # Run this every 10 seconds
-        OnCalendar = "*-*-* *:2,12,22,32,42,52:00";
-      };
-      Install = {
-        WantedBy = [ "timers.target" ];
-      };
-    };
-
-    # The service itself
-    services.sync-org-repo = {
-      Unit.Description = "Sync or with upstream on github";
-      Service = {
-        Type = "oneshot";
-        ExecStart = "${sync-org}/bin/sync-org";
-        WorkingDirectory = "/home/breakds";
-      };
-    };
   };
 }
