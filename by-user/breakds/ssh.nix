@@ -246,11 +246,6 @@ in {
           "100.118.233.13".HostKeyAlias = "10.77.1.1";
           "into-lorian 10.77.1.128".HostKeyAlias = "lorian.local";
         })
-        ({
-          "github.com" = {
-            ControlPersist = "30s";
-          };
-        })
       ];
 
       # These Match blocks run after the host aliases above, including for jump hosts.

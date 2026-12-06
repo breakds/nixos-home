@@ -10,6 +10,9 @@ let forgeKey = key: {
       IdentityFile = "~/.k/${key}";
       IdentitiesOnly = true;
       IdentityAgent = "none";
+      # github.com and github-psynk reach the same server as the same user, so a
+      # shared master connection would log in with the other account's key.
+      ControlPath = "none";
     };
 
     # psynk-ai and break-yang repos belong to the break-yang account.
